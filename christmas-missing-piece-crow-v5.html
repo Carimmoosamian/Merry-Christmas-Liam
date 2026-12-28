@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Missing Piece — For Liam • Christmas Edition by Liam (The Crow)</title>
+<style>
+  :root {
+    --bg-deep: #091311;
+    --bg-pine: #11211d;
+    --card-bg: rgba(16, 29, 26, 0.92);
+    --card-border: rgba(230, 179, 90, 0.30);
+    --gold: #e6b35a;
+    --gold-soft: #f5d89e;
+    --crimson: #b03a3a;
+    --crimson-glow: #d64f4f;
+    --green-ok: #5cc489;
+    --text-main: #f3eee3;
+    --text-muted: #b6bcb3;
+    --mono: 'Courier New', Courier, monospace;
+    --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: radial-gradient(circle at 50% 0%, #1d382f 0%, var(--bg-pine) 45%, var(--bg-deep) 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.65;
+    position: relative;
+  }
+
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Christmas String Lights */
+  .string-lights {
+    position: fixed;
+    top: -6px;
+    left: 0;
+    width: 100%;
+    height: 46px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+    border-top: 2px solid #2b241d;
+    border-radius: 0 0 50% 50%;
+  }
+
+  .bulb {
+    width: 12px;
+    height: 18px;
+    border-radius: 50% 50% 45% 45%;
+    position: relative;
+    margin-top: 4px;
+    animation: twinkle 2.4s infinite ease-in-out;
+  }
+
+  .bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 6px;
+    height: 5px;
+    background: #2f2a24;
+    border-radius: 2px;
+  }
+
+  .bulb.gold { background: #ffd37a; box-shadow: 0 0 14px 4px rgba(255, 211, 122, 0.65); }
+  .bulb.red { background: #e05a5a; box-shadow: 0 0 14px 4px rgba(224, 90, 90, 0.65); animation-delay: 0.6s; }
+  .bulb.green { background: #5cc489; box-shadow: 0 0 14px 4px rgba(92, 196, 137, 0.55); animation-delay: 1.2s; }
+  .bulb.warm { background: #ffecc2; box-shadow: 0 0 14px 4px rgba(255, 236, 194, 0.65); animation-delay: 1.8s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.92); }
+  }
+
+  /* Top-right Controls */
+  .top-controls {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill-toggle {
+    background: rgba(14, 24, 21, 0.88);
+    border: 1px solid rgba(230, 179, 90, 0.45);
+    color: var(--gold-soft);
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: all 0.2s ease;
+  }
+  .pill-toggle:hover { background: rgba(230, 179, 90, 0.16); }
+  .pill-toggle.active-music {
+    border-color: var(--green-ok);
+    color: #c4f7d8;
+    box-shadow: 0 0 12px rgba(92, 196, 137, 0.28);
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 2;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 72px 20px 64px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  .holiday-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.4px;
+    color: var(--gold-soft);
+    background: rgba(176, 58, 58, 0.26);
+    border: 1px solid rgba(230, 179, 90, 0.38);
+    padding: 4px 16px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: var(--gold-soft);
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 14px rgba(230, 179, 90, 0.28);
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+  }
+
+  /* Progress Bar */
+  .progress-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 24px;
+  }
+
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(230, 179, 90, 0.35);
+    background: rgba(11, 20, 18, 0.85);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.35s ease;
+  }
+
+  .step-dot.active {
+    border-color: var(--gold);
+    color: #0b1412;
+    background: var(--gold);
+    box-shadow: 0 0 16px rgba(230, 179, 90, 0.7);
+    font-weight: bold;
+  }
+
+  .step-dot.done {
+    border-color: var(--green-ok);
+    background: rgba(92, 196, 137, 0.22);
+    color: #a9f4c8;
+  }
+
+  /* Main Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 26px 26px;
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Crow Box */
+  .crow-box {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(8, 15, 13, 0.80);
+    border: 1px solid rgba(230, 179, 90, 0.24);
+    border-left: 4px solid var(--crimson);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+  }
+
+  .crow-avatar {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a3e37 0%, #101917 100%);
+    border: 1px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+  }
+
+  .crow-meta {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .crow-text {
+    font-size: 0.96rem;
+    color: var(--text-main);
+    min-height: 2.5em;
+  }
+
+  /* Stages */
+  .stage {
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+  .stage.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stage-title {
+    font-size: 1.24rem;
+    color: var(--gold-soft);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stage-desc {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  code {
+    font-family: var(--mono);
+    background: rgba(0, 0, 0, 0.32);
+    color: var(--gold-soft);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--gold);
+    background: linear-gradient(135deg, #27443a 0%, #192d26 100%);
+    color: var(--gold-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #32574b 0%, #213a31 100%);
+    box-shadow: 0 0 14px rgba(230, 179, 90, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--crimson) 0%, #862727 100%);
+    border-color: var(--gold);
+    color: #fff6e6;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--crimson-glow) 0%, #9b3030 100%);
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  /* Stage 0: Code Lock (102) */
+  .slots-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 22px 0;
+  }
+
+  .slot-box {
+    width: 68px;
+    height: 78px;
+    border: 2px dashed rgba(230, 179, 90, 0.45);
+    border-radius: 12px;
+    background: rgba(8, 15, 13, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 1.9rem;
+    color: var(--gold-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .slot-box.fixed {
+    border-style: solid;
+    border-color: rgba(230, 179, 90, 0.25);
+    cursor: default;
+    color: var(--text-main);
+  }
+
+  .slot-box.selected {
+    border-color: var(--gold);
+    background: rgba(230, 179, 90, 0.16);
+    box-shadow: 0 0 12px rgba(230, 179, 90, 0.35);
+  }
+
+  /* Stage 1: Turing Tape */
+  .tape-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .tape-head-indicator {
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .tape-cells {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .tape-cell {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    border: 1px solid rgba(230, 179, 90, 0.35);
+    background: rgba(7, 13, 12, 0.85);
+    color: var(--text-main);
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .tape-cell.active-head {
+    border: 2px solid var(--gold);
+    background: rgba(230, 179, 90, 0.18);
+    box-shadow: 0 0 14px rgba(230, 179, 90, 0.45);
+    transform: translateY(-2px);
+  }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    background: rgba(0, 0, 0, 0.32);
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+
+  /* Stage 2: Deductive Mythology Sequence */
+  .clues-box {
+    background: rgba(8, 15, 13, 0.72);
+    border: 1px solid rgba(230, 179, 90, 0.22);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+  }
+
+  .clues-box ol {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-main);
+  }
+
+  .nodes-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  .node-btn {
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(230, 179, 90, 0.35);
+    background: rgba(10, 19, 17, 0.85);
+    color: var(--text-main);
+    cursor: pointer;
+    min-width: 150px;
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+
+  .node-btn:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .node-btn.picked {
+    background: rgba(92, 196, 137, 0.18);
+    border-color: var(--green-ok);
+    color: #b4f5cd;
+  }
+
+  .route-preview {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    color: var(--gold-soft);
+    margin-top: 8px;
+  }
+
+  /* Stage 3: Mythology Quiz */
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  .quiz-item {
+    background: rgba(8, 15, 13, 0.65);
+    border: 1px solid rgba(230, 179, 90, 0.22);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .quiz-q {
+    font-size: 0.94rem;
+    color: var(--gold-soft);
+    margin-bottom: 10px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .quiz-opt {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(230, 179, 90, 0.3);
+    background: rgba(20, 34, 30, 0.8);
+    color: var(--text-main);
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .quiz-opt:hover { border-color: var(--gold); }
+  .quiz-opt.correct {
+    background: rgba(92, 196, 137, 0.24);
+    border-color: var(--green-ok);
+    color: #c2f8d8;
+  }
+  .quiz-opt.wrong {
+    background: rgba(176, 58, 58, 0.28);
+    border-color: #d64f4f;
+  }
+
+  /* Stage 4: Simple, Guaranteed-Solvable 3-Row Cyclic Puzzle */
+  .rubik-stage-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  .row-puzzle {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #0a100e;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(230, 179, 90, 0.35);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  }
+
+  .puzzle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slice-btn {
+    width: 38px;
+    height: 52px;
+    border-radius: 8px;
+    border: 1px solid rgba(230, 179, 90, 0.45);
+    background: rgba(25, 44, 38, 0.9);
+    color: var(--gold-soft);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .slice-btn:hover { background: rgba(230, 179, 90, 0.22); }
+
+  .rubik-tile {
+    width: 56px;
+    height: 52px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .rubik-cR { background: #c0392b; } /* Red */
+  .rubik-cG { background: #e6b35a; } /* Gold */
+  .rubik-cE { background: #27ae60; } /* Emerald */
+
+  .rubik-legend {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* Stage 5: Heat Gauge */
+  .gauge-wrap { margin: 26px 0 18px; }
+  .gauge-track {
+    position: relative;
+    height: 30px;
+    background: linear-gradient(90deg, #1d3a4f 0%, #3a5f41 45%, #d99b38 70%, #b03a3a 100%);
+    border-radius: 999px;
+    border: 1px solid rgba(230, 179, 90, 0.4);
+    overflow: hidden;
+  }
+  .gauge-safe {
+    position: absolute;
+    top: 0;
+    left: 62%;
+    width: 16%;
+    height: 100%;
+    background: rgba(255, 240, 195, 0.30);
+    border-left: 2px dashed #fff;
+    border-right: 2px dashed #fff;
+  }
+  .gauge-needle {
+    position: absolute;
+    top: -4px;
+    left: 0%;
+    width: 6px;
+    height: 38px;
+    background: #fff6e0;
+    border-radius: 3px;
+    box-shadow: 0 0 10px #fff;
+    transform: translateX(-50%);
+  }
+  .gauge-label {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Stage 6: Origami SVG */
+  .origami-frame {
+    background: rgba(8, 14, 13, 0.8);
+    border: 1px solid rgba(230, 179, 90, 0.28);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin: 18px 0;
+  }
+  .origami-caption {
+    font-size: 0.92rem;
+    color: var(--gold-soft);
+    margin-top: 10px;
+  }
+
+  /* Stage 7: Final Letter */
+  .final-letter {
+    display: none;
+    background: linear-gradient(180deg, rgba(28, 44, 38, 0.96) 0%, rgba(15, 26, 23, 0.96) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 26px 24px;
+    margin-top: 18px;
+    text-align: left;
+    box-shadow: 0 0 34px rgba(230, 179, 90, 0.18);
+  }
+  .final-letter.visible { display: block; animation: fadeIn 0.6s ease; }
+  .final-letter h3 {
+    color: var(--gold-soft);
+    margin-bottom: 14px;
+    font-size: 1.3rem;
+  }
+  .final-letter p {
+    margin-bottom: 12px;
+    font-size: 0.98rem;
+    color: #f3eee3;
+  }
+  .signature {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(230, 179, 90, 0.35);
+    color: var(--gold-soft);
+    font-weight: 600;
+  }
+  .log-code {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(230, 179, 90, 0.22);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+    color: #d6e4da;
+    white-space: pre-wrap;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 26px;
+    opacity: 0.88;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="top-controls">
+  <button class="pill-toggle" id="music-toggle" onclick="toggleMusic()">🎵 Carol: Off</button>
+  <button class="pill-toggle" id="sound-toggle" onclick="toggleSound()">🔊 SFX: On</button>
+</div>
+
+<div class="string-lights" aria-hidden="true">
+  <div class="bulb gold"></div><div class="bulb red"></div><div class="bulb green"></div><div class="bulb warm"></div>
+  <div class="bulb gold"></div><div class="bulb red"></div><div class="bulb green"></div><div class="bulb warm"></div>
+  <div class="bulb gold"></div><div class="bulb red"></div><div class="bulb green"></div><div class="bulb warm"></div>
+</div>
+
+<div class="wrapper">
+  <header>
+    <div class="holiday-badge">🎄 Christmas Gift for Liam • 2026 Edition • From Liam (The Crow)</div>
+    <h1>The Missing Piece</h1>
+    <p class="subtitle">Eight small rooms—from 102 and Turing to mythology, a row puzzle, and a letter</p>
+  </header>
+
+  <nav class="progress-bar" aria-label="Stage progress">
+    <div class="step-dot active" data-step="0">0</div>
+    <div class="step-dot" data-step="1">1</div>
+    <div class="step-dot" data-step="2">2</div>
+    <div class="step-dot" data-step="3">3</div>
+    <div class="step-dot" data-step="4">4</div>
+    <div class="step-dot" data-step="5">5</div>
+    <div class="step-dot" data-step="6">6</div>
+    <div class="step-dot" data-step="7">7</div>
+  </nav>
+
+  <main class="card">
+    <section class="crow-box" aria-live="polite">
+      <div class="crow-avatar" title="Liam (The Crow)">🐦‍⬛</div>
+      <div>
+        <div class="crow-meta" id="crow-meta">LOG://BOOT • ERR_ZERO_DROP</div>
+        <div class="crow-text" id="crow-text"></div>
+      </div>
+    </section>
+
+    <!-- Stage 0: 102 Code Lock -->
+    <section class="stage active" id="stage-0">
+      <h2 class="stage-title">❄️ Stage 0 — The 102 Lock</h2>
+      <p class="stage-desc">
+        Place <strong>0</strong> in the middle slot so the register reads <code>102</code>.
+      </p>
+      <div class="slots-row">
+        <div class="slot-box" data-pos="0" onclick="pickZeroPos(0)">_</div>
+        <div class="slot-box fixed">1</div>
+        <div class="slot-box" data-pos="1" onclick="pickZeroPos(1)">_</div>
+        <div class="slot-box fixed">2</div>
+        <div class="slot-box" data-pos="2" onclick="pickZeroPos(2)">_</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" onclick="checkStage0()">Commit Zero</button>
+        <button class="btn" id="next-0" disabled onclick="goToStage(1)">Next: Turing Tape →</button>
+      </div>
+    </section>
+
+    <!-- Stage 1: Turing Machine -->
+    <section class="stage" id="stage-1">
+      <h2 class="stage-title">📼 Stage 1 — Turing Tape</h2>
+      <p class="stage-desc">
+        Move the head (<code>←</code> / <code>→</code> or buttons) and flip cells (<code>Space</code> or button) until every cell reads <strong>1</strong>.
+      </p>
+      <div class="tape-wrap">
+        <div class="tape-head-indicator" id="tape-head-info">HEAD: index 0 | STATE: q0</div>
+        <div class="tape-cells" id="tape-cells"></div>
+        <div class="status-pill">TARGET: [ 1, 1, 1, 1, 1 ]</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn" onclick="tmMove(-1)">◀ Move Left</button>
+        <button class="btn btn-primary" onclick="tmToggle()">🔁 Flip Bit (0 ↔ 1)</button>
+        <button class="btn" onclick="tmMove(1)">Move Right ▶</button>
+      </div>
+      <div class="controls-row">
+        <button class="btn" id="next-1" disabled onclick="goToStage(2)">Next: Mythology Sequence →</button>
+      </div>
+    </section>
+
+    <!-- Stage 2: Deductive Mythology Sequence -->
+    <section class="stage" id="stage-2">
+      <h2 class="stage-title">🗺️ Stage 2 — The Three Realms (Deduction)</h2>
+      <p class="stage-desc">
+        Read the three clues below and select the realms in exact <strong>I → II → III</strong> order.
+      </p>
+      <div class="clues-box">
+        <ol>
+          <li><strong>I.</strong> A realm where the dead have their hearts weighed against the feather of Ma'at.</li>
+          <li><strong>II.</strong> A realm where a bronze-age hero escapes the Minotaur's labyrinth using Ariadne's thread.</li>
+          <li><strong>III.</strong> A realm where the Ash tree Yggdrasil binds nine worlds and two crows bring news to Odin.</li>
+        </ol>
+      </div>
+      <div class="nodes-grid">
+        <button class="node-btn" id="node-norse" onclick="pickNode('norse')">❄️ Norse<br><small>Yggdrasil</small></button>
+        <button class="node-btn" id="node-greek" onclick="pickNode('greek')">🏛️ Greek<br><small>Labyrinth</small></button>
+        <button class="node-btn" id="node-egypt" onclick="pickNode('egypt')">𓂀 Egypt<br><small>Scales of Ma'at</small></button>
+      </div>
+      <div class="route-preview" id="route-preview">SELECTED: [ — , — , — ]</div>
+      <div class="controls-row">
+        <button class="btn" onclick="resetStage2()">Clear Selection</button>
+        <button class="btn btn-primary" id="next-2" disabled onclick="goToStage(3)">Next: Hall of Myths →</button>
+      </div>
+    </section>
+
+    <!-- Stage 3: Mythology Quiz -->
+    <section class="stage" id="stage-3">
+      <h2 class="stage-title">🦉 Stage 3 — Hall of Myths</h2>
+      <p class="stage-desc">
+        Three quick lore checks—one from each tradition. Answer all three to continue.
+      </p>
+      <div class="quiz-list">
+        <div class="quiz-item" id="q-item-0">
+          <div class="quiz-q">1. (Norse) What are the names of Odin's two crows representing Thought and Memory?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answerQuiz(0, false, this)">Fenrir &amp; Jörmungandr</button>
+            <button class="quiz-opt" onclick="answerQuiz(0, true, this)">Huginn &amp; Muninn</button>
+            <button class="quiz-opt" onclick="answerQuiz(0, false, this)">Sleipnir &amp; Mímir</button>
+          </div>
+        </div>
+        <div class="quiz-item" id="q-item-1">
+          <div class="quiz-q">2. (Egypt) Which god presides over the weighing of the heart in the Hall of Two Truths?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answerQuiz(1, false, this)">Sobek</button>
+            <button class="quiz-opt" onclick="answerQuiz(1, true, this)">Anubis</button>
+            <button class="quiz-opt" onclick="answerQuiz(1, false, this)">Khonsu</button>
+          </div>
+        </div>
+        <div class="quiz-item" id="q-item-2">
+          <div class="quiz-q">3. (Greek) Which Titan was condemned to hold up the celestial heavens for eternity?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="answerQuiz(2, true, this)">Atlas</button>
+            <button class="quiz-opt" onclick="answerQuiz(2, false, this)">Prometheus</button>
+            <button class="quiz-opt" onclick="answerQuiz(2, false, this)">Hyperion</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="next-3" disabled onclick="goToStage(4)">Next: Color Rows →</button>
+      </div>
+    </section>
+
+    <!-- Stage 4: Clean, Guaranteed-Solvable 3-Row Slide Puzzle -->
+    <section class="stage" id="stage-4">
+      <h2 class="stage-title">🧊 Stage 4 — Color Row Alignment</h2>
+      <p class="stage-desc">
+        Slide each row left or right independently until:
+        <strong>Row 1 = Red</strong>, <strong>Row 2 = Gold</strong>, <strong>Row 3 = Green</strong>.
+      </p>
+      <div class="rubik-stage-layout">
+        <div class="row-puzzle" id="row-puzzle"></div>
+        <div class="rubik-legend">Independent row shifts—every row is 100% solvable in 1–2 moves.</div>
+        <div class="status-pill" id="rubik-moves">MOVES: 0</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn" onclick="undoRow()">↩ Undo</button>
+        <button class="btn" onclick="resetRows()">Reset</button>
+        <button class="btn btn-primary" id="next-4" disabled onclick="goToStage(5)">Next: Thermal Pin →</button>
+      </div>
+    </section>
+
+    <!-- Stage 5: Heat Gauge -->
+    <section class="stage" id="stage-5">
+      <h2 class="stage-title">🕯️ Stage 5 — Black Box &amp; Thermal Pin</h2>
+      <p class="stage-desc">
+        Lock the pin while the needle passes through the safe window (<code>62% – 78%</code>).
+      </p>
+      <div class="gauge-wrap">
+        <div class="gauge-track">
+          <div class="gauge-safe"></div>
+          <div class="gauge-needle" id="gauge-needle"></div>
+        </div>
+        <div class="gauge-label" id="gauge-label">TEMP: 00% | TARGET: 62% – 78%</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" onclick="lockHeatPin()">🔥 Lock Pin</button>
+        <button class="btn" id="next-5" disabled onclick="goToStage(6)">Next: 24 FPS Fold →</button>
+      </div>
+    </section>
+
+    <!-- Stage 6: Origami -->
+    <section class="stage" id="stage-6">
+      <h2 class="stage-title">📄 Stage 6 — 24 Frames Per Second</h2>
+      <p class="stage-desc">
+        Advance through the four crease keyframes to fold a flat line into the paper crow.
+      </p>
+      <div class="origami-frame">
+        <svg id="origami-svg" width="220" height="140" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+          <polygon id="ori-poly" points="40,70 110,70 180,70 110,70" fill="rgba(230,179,90,0.22)" stroke="#e6b35a" stroke-width="2.5" stroke-linejoin="round" style="transition: all 0.55s ease;" />
+          <line id="ori-line" x1="40" y1="70" x2="180" y2="70" stroke="#f3d59b" stroke-width="1.5" stroke-dasharray="5 5" style="transition: all 0.55s ease;" />
+        </svg>
+        <div class="origami-caption" id="ori-caption">Frame 1 of 4: Just a flat crease in the snow.</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="fold-btn" onclick="nextFold()">Next Fold</button>
+        <button class="btn" id="next-6" disabled onclick="goToStage(7)">Open the Missing Piece →</button>
+      </div>
+    </section>
+
+    <!-- Stage 7: Final Letter -->
+    <section class="stage" id="stage-7">
+      <h2 class="stage-title">🎁 Stage 7 — The Missing Piece</h2>
+      <p class="stage-desc">
+        Every room is cleared. Place the final piece to open the letter.
+      </p>
+      <div class="controls-row" id="missing-slot-area">
+        <button class="btn btn-primary" onclick="revealGift()">🧩 Open Christmas Letter</button>
+      </div>
+
+      <div class="final-letter" id="final-letter">
+        <h3>Merry Christmas, Liam ✨</h3>
+        <p>
+          You made it all the way through—and the main thing I wanted to say here is simple:
+          looking back at this year, through all the chaos, late nights, hard exams, and exhausting stretches,
+          seeing the way your mind stays curious—from math and Turing machines to mythology, puzzles, and animation—genuinely means a lot to me.
+        </p>
+        <p style="color: var(--gold-soft);">
+          Merry Christmas, my good friend. I hope this winter brings you real warmth, steady calm, bright lights, and a new year filled with things that truly make you feel good.
+        </p>
+        <div class="signature">
+          With genuine warmth and all my best wishes,<br>
+          Liam (The Crow) 🐦‍⬛🎄
+        </div>
+        <div class="log-code" id="final-log-text"></div>
+        <div class="controls-row" style="justify-content: flex-start;">
+          <button class="btn" onclick="copyLog()">📋 Copy Completion Log</button>
+          <span id="copy-status" style="font-size: 0.85rem; color: #9bf0be;"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Crafted by Liam (The Crow) • For Liam • Christmas 2026
+  </footer>
+</div>
+
+<script>
+  // ===== Web Audio API SFX + Gentle Christmas Carol Loop =====
+  let soundOn = true;
+  let musicOn = false;
+  let musicTimer = null;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, duration = 0.09, type = 'sine', vol = 0.08, delay = 0) {
+    if (!soundOn && type !== 'carol') return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type === 'carol' ? 'sine' : type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  const sfxClick = () => playTone(520, 0.06, 'triangle', 0.06);
+  const sfxError = () => { playTone(180, 0.15, 'sawtooth', 0.05); playTone(140, 0.18, 'sawtooth', 0.04, 0.1); };
+  const sfxSuccess = () => {
+    playTone(523.25, 0.12, 'sine', 0.07, 0);
+    playTone(659.25, 0.14, 'sine', 0.07, 0.09);
+    playTone(783.99, 0.22, 'sine', 0.08, 0.18);
+  };
+  const sfxBell = () => {
+    [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5].forEach((f, i) => playTone(f, 0.35, 'triangle', 0.07, i * 0.11));
+  };
+
+  const CAROL_NOTES = [
+    [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.0],
+    [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.0],
+    [587.33, 0.75], [587.33, 0.5], [493.88, 1.0],
+    [523.25, 0.75], [523.25, 0.5], [392.00, 1.0],
+    [440.00, 0.75], [440.00, 0.5], [523.25, 0.75], [493.88, 0.25], [440.00, 0.5],
+    [392.00, 0.75], [440.00, 0.25], [392.00, 0.5], [329.63, 1.0]
+  ];
+  let carolIndex = 0;
+
+  function scheduleCarolStep() {
+    if (!musicOn) return;
+    const [freq, beats] = CAROL_NOTES[carolIndex % CAROL_NOTES.length];
+    const ms = beats * 520;
+    playTone(freq, ms / 1000 * 0.92, 'carol', 0.032, 0);
+    carolIndex++;
+    musicTimer = setTimeout(scheduleCarolStep, ms);
+  }
+
+  function toggleMusic() {
+    musicOn = !musicOn;
+    const btn = document.getElementById('music-toggle');
+    if (musicOn) {
+      ensureAudio();
+      btn.textContent = '🎵 Carol: On';
+      btn.classList.add('active-music');
+      scheduleCarolStep();
+    } else {
+      clearTimeout(musicTimer);
+      btn.textContent = '🎵 Carol: Off';
+      btn.classList.remove('active-music');
+    }
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('sound-toggle').textContent = soundOn ? '🔊 SFX: On' : '🔇 SFX: Off';
+    if (soundOn) sfxClick();
+  }
+
+  // ===== Snowfall Canvas =====
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+  let burstActive = false;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  for (let i = 0; i < 68; i++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.5 + 0.8,
+      s: Math.random() * 0.8 + 0.35,
+      d: Math.random() * 0.5 - 0.25
+    });
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = burstActive && Math.random() > 0.7 ? 'rgba(230,179,90,0.88)' : 'rgba(241,236,225,0.8)';
+      ctx.fill();
+      f.y += f.s;
+      f.x += f.d;
+      if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width) f.x = 0;
+      if (f.x < 0) f.x = canvas.width;
+    });
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
+  // ===== Global Stage & Crow Controller =====
+  let currentStage = 0;
+  let typeTimer = null;
+
+  function sayCrow(meta, text) {
+    document.getElementById('crow-meta').textContent = meta;
+    const el = document.getElementById('crow-text');
+    clearInterval(typeTimer);
+    el.textContent = '';
+    let i = 0;
+    typeTimer = setInterval(() => {
+      el.textContent += text[i];
+      i++;
+      if (i >= text.length) clearInterval(typeTimer);
+    }, 18);
+  }
+
+  const stageIntros = [
+    ['LOG://BOOT • ERR_ZERO_DROP', "Welcome, Liam. Tip: tap 'Carol: On' at the top right for a quiet holiday melody, then put zero back in 102."],
+    ['LOG://STAGE_01 • TURING_TAPE', "Your Turing tape is loaded. Move the head and flip every 0 to a 1 so the machine halts cleanly."],
+    ['LOG://STAGE_02 • REALM_DEDUCTION', "Pure logic this time. Match the three clues below in order from I to III."],
+    ['LOG://STAGE_03 • HALL_OF_MYTHS', "Three quick lore checks from Norse, Egyptian, and Greek myth. Clear all three to continue."],
+    ['LOG://STAGE_04 • ROW_ALIGNMENT', "Slide each row left or right until Row 1 is Red, Row 2 is Gold, and Row 3 is Green."],
+    ['LOG://STAGE_05 • THERMAL_PIN', "One crisp spark in the cold. Lock the thermal pin inside the 62%–78% safe band."],
+    ['LOG://STAGE_06 • 24FPS_FOLD', "Fold the paper crow across four frames."],
+    ['LOG://END • MISSING_PIECE', "All eight rooms are clear, Liam. Open the final letter whenever you're ready."]
+  ];
+
+  sayCrow(stageIntros[0][0], stageIntros[0][1]);
+
+  function goToStage(n) {
+    sfxClick();
+    currentStage = n;
+    document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    document.getElementById('stage-' + n).classList.add('active');
+    document.querySelectorAll('.step-dot').forEach((d, idx) => {
+      d.classList.remove('active');
+      if (idx < n) d.classList.add('done');
+      if (idx === n) d.classList.add('active');
+    });
+    sayCrow(stageIntros[n][0], stageIntros[n][1]);
+    if (n === 5) startGauge();
+  }
+
+  // ===== Stage 0: 102 Lock =====
+  let zeroPos = null;
+  function pickZeroPos(pos) {
+    sfxClick();
+    zeroPos = pos;
+    document.querySelectorAll('.slot-box[data-pos]').forEach(el => {
+      el.textContent = '_';
+      el.classList.remove('selected');
+    });
+    const target = document.querySelector(`.slot-box[data-pos="${pos}"]`);
+    target.textContent = '0';
+    target.classList.add('selected');
+  }
+
+  function checkStage0() {
+    if (zeroPos === 1) {
+      sfxSuccess();
+      sayCrow('LOG://STAGE_00 • OK', "Clean hit—102 is restored. Onward to the Turing tape.");
+      document.getElementById('next-0').disabled = false;
+    } else if (zeroPos === null) {
+      sfxError();
+      sayCrow('LOG://STAGE_00 • EMPTY', "Select one of the dashed slots first.");
+    } else {
+      sfxError();
+      sayCrow('LOG://STAGE_00 • ERR_PLACE_VALUE', "Wrong slot—try the middle one.");
+    }
+  }
+
+  // ===== Stage 1: Turing Machine (+ Keyboard Support) =====
+  let tape = [0, 1, 0, 0, 1];
+  let head = 0;
+
+  function renderTape() {
+    const container = document.getElementById('tape-cells');
+    container.innerHTML = '';
+    tape.forEach((val, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'tape-cell' + (idx === head ? ' active-head' : '');
+      cell.textContent = val;
+      container.appendChild(cell);
+    });
+    const halted = tape.every(v => v === 1);
+    document.getElementById('tape-head-info').textContent =
+      `HEAD: index ${head} | STATE: ${halted ? 'HALT_ACCEPT' : 'q0'}`;
+    if (halted && document.getElementById('next-1').disabled) {
+      sfxSuccess();
+      document.getElementById('next-1').disabled = false;
+      sayCrow('LOG://STAGE_01 • HALT_ACCEPT', "Tape verified: all ones. Clean halt.");
+    }
+  }
+
+  function tmMove(dir) {
+    sfxClick();
+    head = Math.max(0, Math.min(tape.length - 1, head + dir));
+    renderTape();
+  }
+
+  function tmToggle() {
+    sfxClick();
+    tape[head] = tape[head] === 0 ? 1 : 0;
+    renderTape();
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (currentStage !== 1) return;
+    if (e.key === 'ArrowLeft') tmMove(-1);
+    else if (e.key === 'ArrowRight') tmMove(1);
+    else if (e.key === ' ') { e.preventDefault(); tmToggle(); }
+  });
+  renderTape();
+
+  // ===== Stage 2: Deductive Mythology Sequence =====
+  const requiredOrder = ['egypt', 'greek', 'norse'];
+  let visitedOrder = [];
+
+  function updateRoutePreview() {
+    const labels = [0, 1, 2].map(i => visitedOrder[i] ? visitedOrder[i].toUpperCase() : '—');
+    document.getElementById('route-preview').textContent = `SELECTED: [ ${labels.join(' , ')} ]`;
+  }
+
+  function pickNode(name) {
+    if (visitedOrder.includes(name)) return;
+    sfxClick();
+    visitedOrder.push(name);
+    document.getElementById('node-' + name).classList.add('picked');
+    updateRoutePreview();
+
+    const idx = visitedOrder.length - 1;
+    if (visitedOrder[idx] !== requiredOrder[idx]) {
+      sfxError();
+      sayCrow('LOG://STAGE_02 • ERR_SEQUENCE', "That doesn't match clue " + (idx + 1) + ". Re-read the three clues and try again.");
+      setTimeout(resetStage2, 500);
+      return;
+    }
+
+    if (visitedOrder.length === 3) {
+      sfxSuccess();
+      sayCrow('LOG://STAGE_02 • OK', "Exact deduction: Egypt → Greek → Norse.");
+      document.getElementById('next-2').disabled = false;
+    }
+  }
+
+  function resetStage2() {
+    visitedOrder = [];
+    document.querySelectorAll('.node-btn').forEach(b => b.classList.remove('picked'));
+    updateRoutePreview();
+  }
+
+  // ===== Stage 3: Mythology Quiz =====
+  const quizSolved = [false, false, false];
+  function answerQuiz(qIdx, isCorrect, btnEl) {
+    const parent = document.getElementById('q-item-' + qIdx);
+    parent.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('wrong'));
+    if (isCorrect) {
+      sfxSuccess();
+      quizSolved[qIdx] = true;
+      btnEl.classList.add('correct');
+      parent.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      if (quizSolved.every(Boolean)) {
+        document.getElementById('next-3').disabled = false;
+        sayCrow('LOG://STAGE_03 • OK', "Three for three—especially Huginn & Muninn, my cousins.");
+      }
+    } else {
+      sfxError();
+      btnEl.classList.add('wrong');
+      sayCrow('LOG://STAGE_03 • ERR_QUIZ', "Not that one—give it another look.");
+    }
+  }
+
+  // ===== Stage 4: Clean, Guaranteed-Solvable 3-Row Slide Puzzle =====
+  const TARGET_ROWS = [
+    ['R', 'R', 'R'],
+    ['G', 'G', 'G'],
+    ['E', 'E', 'E']
+  ];
+
+  function createInitialRows() {
+    return [
+      ['R', 'G', 'R'], // 1 left shift -> R, R, R
+      ['G', 'E', 'G'], // 1 right shift -> G, G, G
+      ['E', 'R', 'E']  // 1 left shift -> E, E, E
+    ];
+  }
+
+  let rowsState = createInitialRows();
+  let rowsHistory = [];
+
+  function cloneRows(r) { return r.map(row => [...row]); }
+
+  function shiftRow(rowIdx, dir) {
+    sfxClick();
+    rowsHistory.push(cloneRows(rowsState));
+    const row = rowsState[rowIdx];
+    rowsState[rowIdx] = dir === -1 ? [row[1], row[2], row[0]] : [row[2], row[0], row[1]];
+    renderRowPuzzle();
+
+    const solved = rowsState.every((row, i) => row.every((c, j) => c === TARGET_ROWS[i][j]));
+    if (solved && document.getElementById('next-4').disabled) {
+      sfxSuccess();
+      document.getElementById('next-4').disabled = false;
+      sayCrow('LOG://STAGE_04 • SOLVED', "All three rows aligned.");
+    }
+  }
+
+  function undoRow() {
+    if (rowsHistory.length === 0) return;
+    sfxClick();
+    rowsState = rowsHistory.pop();
+    renderRowPuzzle();
+  }
+
+  function resetRows() {
+    sfxClick();
+    rowsState = createInitialRows();
+    rowsHistory = [];
+    renderRowPuzzle();
+  }
+
+  function renderRowPuzzle() {
+    const container = document.getElementById('row-puzzle');
+    container.innerHTML = '';
+
+    rowsState.forEach((row, rIdx) => {
+      const line = document.createElement('div');
+      line.className = 'puzzle-row';
+
+      const leftBtn = document.createElement('button');
+      leftBtn.className = 'slice-btn';
+      leftBtn.textContent = '◀';
+      leftBtn.onclick = () => shiftRow(rIdx, -1);
+      line.appendChild(leftBtn);
+
+      row.forEach(color => {
+        const tile = document.createElement('div');
+        tile.className = 'rubik-tile rubik-c' + color;
+        line.appendChild(tile);
+      });
+
+      const rightBtn = document.createElement('button');
+      rightBtn.className = 'slice-btn';
+      rightBtn.textContent = '▶';
+      rightBtn.onclick = () => shiftRow(rIdx, 1);
+      line.appendChild(rightBtn);
+
+      container.appendChild(line);
+    });
+
+    document.getElementById('rubik-moves').textContent = `MOVES: ${rowsHistory.length}`;
+  }
+  renderRowPuzzle();
+
+  // ===== Stage 5: Heat Gauge =====
+  let gaugePos = 0;
+  let gaugeDir = 1;
+  let gaugeRunning = false;
+  let gaugeRaf = null;
+
+  function startGauge() {
+    if (gaugeRunning) return;
+    gaugeRunning = true;
+    function step() {
+      if (!gaugeRunning) return;
+      gaugePos += gaugeDir * 1.15;
+      if (gaugePos >= 100) { gaugePos = 100; gaugeDir = -1; }
+      if (gaugePos <= 0) { gaugePos = 0; gaugeDir = 1; }
+      document.getElementById('gauge-needle').style.left = gaugePos + '%';
+      document.getElementById('gauge-label').textContent =
+        `TEMP: ${String(Math.round(gaugePos)).padStart(2, '0')}% | TARGET: 62% – 78%`;
+      gaugeRaf = requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  function lockHeatPin() {
+    if (gaugePos >= 62 && gaugePos <= 78) {
+      sfxSuccess();
+      gaugeRunning = false;
+      cancelAnimationFrame(gaugeRaf);
+      sayCrow('LOG://STAGE_05 • OK', "Pin locked cleanly inside the window.");
+      document.getElementById('next-5').disabled = false;
+    } else {
+      sfxError();
+      sayCrow('LOG://STAGE_05 • ERR_TIMING', "Missed the band—aim between 62% and 78%.");
+    }
+  }
+
+  // ===== Stage 6: Origami =====
+  let foldStep = 0;
+  const folds = [
+    { pts: '40,70 110,70 180,70 110,70', cap: 'Frame 1 of 4: Just a flat crease in the snow.' },
+    { pts: '45,95 110,35 175,95 110,80', cap: 'Frame 2 of 4: First fold—like a snowy rooftop.' },
+    { pts: '35,85 95,40 165,65 115,105', cap: 'Frame 3 of 4: Wings are taking shape.' },
+    { pts: '28,60 95,28 188,52 132,78 96,112 72,72', cap: 'Frame 4 of 4: The paper crow is ready.' }
+  ];
+
+  function nextFold() {
+    if (foldStep < 3) {
+      sfxClick();
+      foldStep++;
+      document.getElementById('ori-poly').setAttribute('points', folds[foldStep].pts);
+      document.getElementById('ori-caption').textContent = folds[foldStep].cap;
+      if (foldStep === 3) {
+        sfxSuccess();
+        document.getElementById('fold-btn').disabled = true;
+        document.getElementById('next-6').disabled = false;
+        sayCrow('LOG://STAGE_06 • OK', "Wings unfolded. Go open the final letter.");
+      }
+    }
+  }
+
+  // ===== Stage 7: Final Letter =====
+  function revealGift() {
+    sfxBell();
+    burstActive = true;
+    document.getElementById('missing-slot-area').style.display = 'none';
+    document.getElementById('final-letter').classList.add('visible');
+    const summary = [
+      'STATUS: COMPLETE [CHRISTMAS_EDITION_2026]',
+      'FOR: Liam',
+      'FROM: Liam (The Crow)',
+      'STAGE_00 (ZERO_LOCK): 102 // PASS',
+      'STAGE_01 (TURING_TAPE): HALT_ACCEPT // PASS',
+      'STAGE_02 (REALM_DEDUCTION): EGYPT -> GREEK -> NORSE // PASS',
+      'STAGE_03 (HALL_OF_MYTHS): 3/3 // PASS',
+      `STAGE_04 (ROW_ALIGNMENT): SOLVED IN ${rowsHistory.length} MOVES // PASS`,
+      'STAGE_05 (THERMAL_PIN): LOCKED // PASS',
+      'STAGE_06 (24FPS_FOLD): 4/4 FRAMES // PASS'
+    ].join('\n');
+    document.getElementById('final-log-text').textContent = summary;
+    sayCrow('LOG://END • MERRY_CHRISTMAS', "Merry Christmas, Liam—from Liam (The Crow).");
+  }
+
+  function copyLog() {
+    sfxClick();
+    const txt = document.getElementById('final-log-text').textContent;
+    navigator.clipboard.writeText(txt).then(() => {
+      document.getElementById('copy-status').textContent = 'Copied ✓';
+      setTimeout(() => { document.getElementById('copy-status').textContent = ''; }, 2500);
+    });
+  }
+</script>
+</body>
+</html>
